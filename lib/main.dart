@@ -13,10 +13,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
-enum InferenceMode {
-  onDevice,
-  backend,
-}
+enum InferenceMode { onDevice, backend }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +26,7 @@ Future<void> main() async {
   // LiteRtLmEngine() as the inference engine so the app can run Gemma 4
   // .litertlm bundles locally on the device.
   //
-  // Hint (uncomment during the workshop):
+  // Hint - uncomment below
   // await FlutterEdgeAi.initialize(
   //   inferenceEngines: const [LiteRtLmEngine()],
   // );
@@ -98,7 +95,8 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
   );
 
   // Default to On-Device on Android & iPhone, and Backend on Desktop / Web.
-  late InferenceMode _mode = (!kIsWeb &&
+  late InferenceMode _mode =
+      (!kIsWeb &&
           (defaultTargetPlatform == TargetPlatform.android ||
               defaultTargetPlatform == TargetPlatform.iOS))
       ? InferenceMode.onDevice
@@ -177,9 +175,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
     super.dispose();
   }
 
-  /// Resolves the side-loaded `.litertlm` path on Android (`/data/local/tmp/`)
-  /// and iPhone (`Documents/` via Finder File Sharing / `UIFileSharingEnabled`).
-  // Used in TODO 2 during the workshop.
+  // Used in TODO 2.
   // ignore: unused_element
   Future<String> _resolveOnDeviceModelPath() async {
     const fileName = 'gemma-4-E2B-it.litertlm';
@@ -254,7 +250,10 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
   }
 
   Uri? _buildBackendUri(String path) {
-    final raw = _backendUrlController.text.trim().replaceAll(RegExp(r'/+$'), '');
+    final raw = _backendUrlController.text.trim().replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
     if (raw.isEmpty) return null;
     final parsed = Uri.tryParse(raw);
     if (parsed == null || !parsed.hasScheme || parsed.host.isEmpty) {
@@ -268,7 +267,8 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
     if (uri == null) {
       setState(() {
         _isBackendReady = false;
-        _statusText = 'Enter a valid Backend URL (e.g. http://192.168.1.10:8000)';
+        _statusText =
+            'Enter a valid Backend URL (e.g. http://192.168.1.10:8000)';
       });
       return;
     }
@@ -407,10 +407,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
     try {
       final request = http.Request('POST', uri)
         ..headers['Content-Type'] = 'application/json'
-        ..body = jsonEncode({
-          'prompt': prompt,
-          'temperature': 0.4,
-        });
+        ..body = jsonEncode({'prompt': prompt, 'temperature': 0.4});
 
       final streamedResponse = await client.send(request);
       if (streamedResponse.statusCode != 200) {
@@ -505,190 +502,196 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: (constraints.maxHeight - 24).clamp(0.0, double.infinity),
+                  minHeight: (constraints.maxHeight - 24).clamp(
+                    0.0,
+                    double.infinity,
+                  ),
                 ),
                 child: IntrinsicHeight(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-              SegmentedButton<InferenceMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: InferenceMode.onDevice,
-                    icon: Icon(Icons.smartphone),
-                    label: Text('On-Device'),
-                  ),
-                  ButtonSegment(
-                    value: InferenceMode.backend,
-                    icon: Icon(Icons.dns_outlined),
-                    label: Text('Backend (Fallback)'),
-                  ),
-                ],
-                selected: {_mode},
-                onSelectionChanged: (selection) {
-                  _onModeChanged(selection.first);
-                },
-              ),
-              const SizedBox(height: 12),
-              _StatusBanner(
-                isModelReady: _isReady,
-                statusText: _statusText,
-              ),
-              if (_mode == InferenceMode.backend) ...[
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Expanded(
+                      SegmentedButton<InferenceMode>(
+                        segments: const [
+                          ButtonSegment(
+                            value: InferenceMode.onDevice,
+                            icon: Icon(Icons.smartphone),
+                            label: Text('On-Device'),
+                          ),
+                          ButtonSegment(
+                            value: InferenceMode.backend,
+                            icon: Icon(Icons.dns_outlined),
+                            label: Text('Backend (Fallback)'),
+                          ),
+                        ],
+                        selected: {_mode},
+                        onSelectionChanged: (selection) {
+                          _onModeChanged(selection.first);
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      _StatusBanner(
+                        isModelReady: _isReady,
+                        statusText: _statusText,
+                      ),
+                      if (_mode == InferenceMode.backend) ...[
+                        const SizedBox(height: 12),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _backendUrlController,
+                                    keyboardType: TextInputType.url,
+                                    decoration: InputDecoration(
+                                      labelText: 'Backend URL',
+                                      hintText: 'http://192.168.1.10:8000',
+                                      isDense: true,
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                FilledButton.tonal(
+                                  onPressed: _isCheckingBackend
+                                      ? null
+                                      : _checkBackendHealth,
+                                  child: _isCheckingBackend
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Text('Connect'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
                           child: TextField(
-                            controller: _backendUrlController,
-                            keyboardType: TextInputType.url,
+                            controller: _promptController,
+                            maxLines: 3,
+                            minLines: 2,
+                            textInputAction: TextInputAction.newline,
                             decoration: InputDecoration(
-                              labelText: 'Backend URL',
-                              hintText: 'http://192.168.1.10:8000',
-                              isDense: true,
+                              labelText: _mode == InferenceMode.onDevice
+                                  ? 'Ask Gemma (Works in Airplane Mode)'
+                                  : 'Ask Gemma (via Backend)',
+                              alignLabelWithHint: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        FilledButton.tonal(
-                          onPressed:
-                              _isCheckingBackend ? null : _checkBackendHealth,
-                          child: _isCheckingBackend
+                      ),
+                      const SizedBox(height: 12),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Voice Speed',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${_speechRate.toStringAsFixed(1)}x',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: colorScheme.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Slider(
+                                value: _speechRate,
+                                min: 0.2,
+                                max: 0.9,
+                                divisions: 7,
+                                label: '${_speechRate.toStringAsFixed(1)}x',
+                                onChanged: (value) {
+                                  setState(() {
+                                    _speechRate = value;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 52,
+                        child: FilledButton.icon(
+                          onPressed: (_isReady && !_isGenerating)
+                              ? _generateAndSpeak
+                              : null,
+                          icon: _isGenerating
                               ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
+                                  width: 18,
+                                  height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
+                                    color: Colors.white,
                                   ),
                                 )
-                              : const Text('Connect'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: TextField(
-                    controller: _promptController,
-                    maxLines: 3,
-                    minLines: 2,
-                    textInputAction: TextInputAction.newline,
-                    decoration: InputDecoration(
-                      labelText: _mode == InferenceMode.onDevice
-                          ? 'Ask Gemma (Works in Airplane Mode)'
-                          : 'Ask Gemma (via Backend)',
-                      alignLabelWithHint: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Voice Speed',
-                            style: theme.textTheme.titleSmall?.copyWith(
+                              : const Icon(Icons.record_voice_over_outlined),
+                          label: const Text(
+                            'Generate & Speak',
+                            style: TextStyle(
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          Text(
-                            '${_speechRate.toStringAsFixed(1)}x',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: colorScheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                      Slider(
-                        value: _speechRate,
-                        min: 0.2,
-                        max: 0.9,
-                        divisions: 7,
-                        label: '${_speechRate.toStringAsFixed(1)}x',
-                        onChanged: (value) {
-                          setState(() {
-                            _speechRate = value;
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 52,
-                child: FilledButton.icon(
-                  onPressed:
-                      (_isReady && !_isGenerating) ? _generateAndSpeak : null,
-                  icon: _isGenerating
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.record_voice_over_outlined),
-                  label: const Text(
-                    'Generate & Speak',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 140),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: SingleChildScrollView(
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: Text(
-                            _responseText.isEmpty
-                                ? 'Your response will stream here and play out loud...'
-                                : _responseText,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              height: 1.5,
-                              color: _responseText.isEmpty
-                                  ? theme.colorScheme.onSurfaceVariant
-                                  : theme.colorScheme.onSurface,
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 140),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: SingleChildScrollView(
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: Text(
+                                    _responseText.isEmpty
+                                        ? 'Your response will stream here and play out loud...'
+                                        : _responseText,
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      height: 1.5,
+                                      color: _responseText.isEmpty
+                                          ? theme.colorScheme.onSurfaceVariant
+                                          : theme.colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                    ],
                   ),
                 ),
               ),
@@ -701,10 +704,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
 }
 
 class _StatusBanner extends StatelessWidget {
-  const _StatusBanner({
-    required this.isModelReady,
-    required this.statusText,
-  });
+  const _StatusBanner({required this.isModelReady, required this.statusText});
 
   final bool isModelReady;
   final String statusText;
@@ -712,8 +712,9 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final accentColor =
-        isModelReady ? colorScheme.primary : const Color(0xFFB45309);
+    final accentColor = isModelReady
+        ? colorScheme.primary
+        : const Color(0xFFB45309);
     final backgroundTint = isModelReady
         ? colorScheme.primary.withValues(alpha: 0.08)
         : const Color(0xFFFEF3C7);
@@ -740,9 +741,9 @@ class _StatusBanner extends StatelessWidget {
               child: Text(
                 statusText,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1F2937),
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1F2937),
+                ),
               ),
             ),
           ],
